@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Checker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+    <h1>Password Strength Checker</h1>
+    <p>Check how strong your password is.</p>
+
+    <div class="password-box">
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            onkeydown="if(event.key === 'Enter') checkPassword()"
+        >
+
+        <span id="toggle-eye" onclick="togglePassword()">👁️</span>
+    </div>
+
+    <button onclick="checkPassword()">Check Password</button>
+
+    <h3 id="result"></h3>
+    <div class="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+    <p id="suggestions"></p>
+    </div>
+
+    <script>
+        function checkPassword() {
+            let password = document.getElementById("password").value;
+            let score = 0;
+            let result = document.getElementById("result");
+            let commonPasswords = [
+                "password",
+                "password123",
+                "admin123",
+                "12345678",
+                "qwerty123"
+            ];
+
+            if (commonPasswords.includes(password.toLowerCase())) {
+                result.className = "";
+                result.textContent = "Warning: This is a common password!";
+
+                document.getElementById("suggestions").textContent =
+                    "Please choose a unique password.";
+
+                document.getElementById("progress-bar").style.width = "0%";
+
+                return;
+            }
+
+            let suggestions = [];
+
+            if (password.length >= 8) {
+                score++;
+            } else {
+                suggestions.push("Use at least 8 characters.");
+            }
+
+            if (/[A-Z]/.test(password)) {
+                score++;
+            } else {
+                suggestions.push("Add an uppercase letter.");
+            }
+
+            if (/[a-z]/.test(password)) {
+                score++;
+            } else {
+                suggestions.push("Add a lowercase letter.");
+            }
+
+            if (/[0-9]/.test(password)) {
+                score++;
+            } else {
+                suggestions.push("Add a number.");
+            }
+
+            if (/[^A-Za-z0-9]/.test(password)) {
+                score++;
+            } else {
+                suggestions.push("Add a special character.");
+            }
+
+            let progressBar = document.getElementById("progress-bar");
+
+            result.className = "";
+            progressBar.style.width = (score * 20) + "%";
+
+            if (score <= 2) {
+                progressBar.style.background = "red";
+            } else if (score <= 4) {
+                progressBar.style.background = "orange";
+            } else {
+                progressBar.style.background = "green";
+            }
+
+            if (password.length === 0) {
+                result.textContent = "Please enter a password.";
+            } else if (score <= 2) {
+                result.textContent = "Strength: Weak";
+                result.classList.add("weak");
+            } else if (score <= 4) {
+                result.textContent = "Strength: Medium";
+                result.classList.add("medium");
+            } else {
+                result.textContent = "Strength: Strong";
+                result.classList.add("strong");
+            }
+
+            document.getElementById("suggestions").textContent = suggestions.length
+                ? "To make your password stronger:\n- " + suggestions.join("\n- ")
+                : "Your password meets all requirements.";
+        }
+
+        function togglePassword() {
+            let password = document.getElementById("password");
+            let eye = document.getElementById("toggle-eye");
+
+            if (password.type === "password") {
+                password.type = "text";
+                eye.textContent = "🙈";
+            } else {
+                password.type = "password";
+                eye.textContent = "👁️";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
